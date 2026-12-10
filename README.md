@@ -20,9 +20,13 @@ vercel.json                  pas de framework, sortie = public/, fonctions à Pa
 | Variable | Origine |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | ajoutée automatiquement en connectant le store Blob privé au projet |
-| `WISHLIST_CODE` | à saisir soi-même (12 caractères min.), puis redéployer |
+| `WISHLIST_CODE` | code à 6 chiffres, à saisir soi-même, puis redéployer |
 
 Changer `WISHLIST_CODE` invalide toutes les sessions (le cookie est un HMAC du code).
+
+Protection du code à 6 chiffres : 1 s d'attente par erreur, 5 erreurs par IP et 20 au total
+par tranche de 15 min (mémoire de l'instance), plus une règle de pare-feu Vercel
+(limite de débit sur `/api/login`).
 
 ## Stockage et quota
 

@@ -54,8 +54,10 @@
   .login-box p { color: var(--muted); margin: 0 0 24px; }
   .login-box input {
     width: 100%; height: 48px; padding: 0 14px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--card); font-size: 16px;
+    border: 1px solid var(--line); background: var(--card);
+    font: 600 22px/1 var(--mono); letter-spacing: .4em; text-align: center; padding-left: calc(14px + .4em);
   }
+  .login-box input::placeholder { color: #C9C6BE; }
   .login-err { color: var(--danger); min-height: 22px; margin: 8px 0 4px; font-size: 14px; }
 
   .btn {
@@ -246,9 +248,9 @@
   <form class="login-box" id="loginForm" autocomplete="on">
     <img src="/icon.svg" alt="">
     <h1>Wishlist</h1>
-    <p>Saisis ton code pour continuer.</p>
+    <p>Saisis ton code à 6 chiffres.</p>
     <label class="sr" for="code">Code</label>
-    <input id="code" name="password" type="password" autocomplete="current-password" required placeholder="Code">
+    <input id="code" name="password" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" required placeholder="••••••">
     <div class="login-err" id="loginErr" role="alert"></div>
     <button class="btn btn-primary btn-block" id="loginBtn" type="submit">Entrer</button>
   </form>
@@ -477,7 +479,8 @@
         credentials: 'same-origin',
         body: JSON.stringify({ code }),
       });
-      if (res.status === 401) { $('loginErr').textContent = 'Code incorrect.'; $('code').select(); return; }
+      if (res.status === 401) { $('loginErr').textContent = 'Code incorrect.'; $('code').value = ''; $('code').focus(); return; }
+      if (res.status === 429) { $('loginErr').textContent = 'Trop d\'essais. Réessaie dans 15 minutes.'; $('code').value = ''; return; }
       if (!res.ok) { $('loginErr').textContent = 'Le serveur n\'est pas prêt (code non configuré ?).'; return; }
       $('code').value = '';
       await load();
@@ -486,6 +489,13 @@
     } finally {
       $('loginBtn').disabled = false;
     }
+  });
+
+  // Envoi automatique dès le 6e chiffre.
+  $('code').addEventListener('input', (e) => {
+    const v = e.target.value.replace(/\D/g, '').slice(0, 6);
+    if (v !== e.target.value) e.target.value = v;
+    if (v.length === 6 && !$('loginBtn').disabled) $('loginForm').requestSubmit();
   });
 
   // ---------- Rendu ----------
